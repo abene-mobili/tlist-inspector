@@ -68,6 +68,16 @@ test('marks later duplicate paths', () => {
   assert.equal(summarize(entries).duplicates.length, 1);
 });
 
+test('keeps first occurrence clean', () => {
+  const entries = parseTar(archive([
+    { name: 'nested/conf', body: 'first' },
+    { name: 'nested/conf', body: 'second' },
+  ]));
+  assert.equal(entries[0].duplicate, false);
+  assert.equal(entries[1].duplicate, true);
+  assert.equal(entries.filter((entry) => entry.duplicate).length, 1);
+});
+
 test('stops at the zero block', () => {
   const raw = archive([{ name: 'one.txt', body: 'hello' }]);
   const withTail = Buffer.concat([raw, Buffer.from('ignored')]);
